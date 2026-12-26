@@ -3,6 +3,7 @@ import { join } from "node:path";
 import Image from "next/image";
 import stockList from "../Pegasus Size and Stock Snapshot, 8 December 2026.json";
 import { BuyForm } from "./buy-form";
+import { ProductDetails, Reviews } from "./details";
 
 // Save the real shoe photo at public/pegasus-43.jpg and it replaces the
 // stand-in, which is credited in PHOTO_CREDITS.md.
@@ -50,15 +51,8 @@ export default function Page() {
 
       <BuyForm sizes={sizes} />
 
-      <section className="px-4 py-6">
-        <h2 className="text-xl/7 font-bold">Tech details</h2>
-        <p className="mt-3 text-base/6 text-neutral-600">Tech copy goes here.</p>
-      </section>
-
-      <section className="px-4 py-6">
-        <h2 className="text-xl/7 font-bold">Reviews</h2>
-        <p className="mt-4 text-base/6 text-neutral-600">No reviews yet.</p>
-      </section>
+      <ProductDetails shoe={shoe} />
+      <Reviews />
     </main>
   );
 }

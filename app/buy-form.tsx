@@ -10,7 +10,13 @@ const PILL =
 export function BuyForm({ sizes }: { sizes: Size[] }) {
   const form = useRef<HTMLFormElement>(null);
   const pageButton = useRef<HTMLButtonElement>(null);
-  const [needsSize, setNeedsSize] = useState(false);
+  // Start on the size with the most pairs, so Add to Bag works straight away.
+  const [defaultSize] = useState(() =>
+    sizes
+      .filter((size) => size.in_stock)
+      .reduce<Size | undefined>((a, b) => (a && a.stock_quantity >= b.stock_quantity ? a : b), undefined),
+  );
+  const [selected, setSelected] = useState(defaultSize);
   const [added, setAdded] = useState<string | null>(null);
   const [favorite, setFavorite] = useState(false);
   const [barHidden, setBarHidden] = useState(false);
@@ -30,37 +36,44 @@ export function BuyForm({ sizes }: { sizes: Size[] }) {
     return () => clearTimeout(timer);
   }, [added]);
 
+  // The browser may restore an earlier choice, or the shopper may tap a size
+  // before the page is interactive, so read what is really checked.
+  useEffect(() => setSelected(checkedSize(form.current!)), []);
+
+  function checkedSize(element: HTMLFormElement) {
+    const sku = new FormData(element).get("size");
+    return sizes.find((size) => size.sku === sku);
+  }
+
   // TODO: send the SKU to a real bag. For now this only confirms on screen.
   function addToBag(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const sku = new FormData(event.currentTarget).get("size");
-    const size = sizes.find((s) => s.sku === sku);
-    if (size) {
-      setAdded(size.size_label);
-      return;
-    }
-    setNeedsSize(true);
-    form.current!.scrollIntoView({
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    });
-    form.current!.querySelector<HTMLInputElement>("input:enabled")?.focus({ preventScroll: true });
+    const size = checkedSize(event.currentTarget);
+    if (size) setAdded(size.size_label);
   }
 
-  const label = added ? `Added ${added}` : "Add to Bag";
+  let label: React.ReactNode = "Sold out";
+  if (added) label = `Added ${added}`;
+  else if (selected)
+    label = (
+      <>
+        Add to Bag <span className="ml-2 font-normal text-neutral-300">{selected.size_label}</span>
+      </>
+    );
 
   return (
     <form
       ref={form}
       onSubmit={addToBag}
-      onChange={() => {
-        setNeedsSize(false);
+      onChange={(event) => {
+        setSelected(checkedSize(event.currentTarget));
         setAdded(null);
       }}
     >
-      <SizeGrid sizes={sizes} needsSize={needsSize} />
+      <SizeGrid sizes={sizes} defaultSku={defaultSize?.sku} />
 
       <div className="space-y-3 px-4 pb-6">
-        <button ref={pageButton} type="submit" className={`${PILL} ${CTA}`}>
+        <button ref={pageButton} type="submit" disabled={!selected} className={`${PILL} ${CTA}`}>
           {label}
         </button>
         <button
@@ -84,6 +97,7 @@ export function BuyForm({ sizes }: { sizes: Size[] }) {
 
       <button
         type="submit"
+        disabled={!selected}
         className={`fixed inset-x-0 bottom-0 z-10 mx-auto h-[62px] w-full max-w-[480px] focus-visible:outline-3 focus-visible:-outline-offset-6 focus-visible:outline-white ${CTA} ${barHidden ? "invisible" : ""}`}
       >
         {label}

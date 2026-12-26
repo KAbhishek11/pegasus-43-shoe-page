@@ -9,17 +9,11 @@ export type Size = {
 // Native radio buttons: one size at a time, keyboard support, and `disabled`
 // makes sold-out sizes untappable. Every state has the same size and border
 // width, so the grid never shifts.
-export function SizeGrid({ sizes, needsSize }: { sizes: Size[]; needsSize: boolean }) {
+export function SizeGrid({ sizes, defaultSku }: { sizes: Size[]; defaultSku?: string }) {
   return (
     <fieldset className="min-w-0 px-4 pt-4 pb-6">
       <legend className="float-left w-full text-base/6 font-semibold">
-        {needsSize ? (
-          <span role="alert" className="text-[#d30005]">
-            Select a size to add to your bag
-          </span>
-        ) : (
-          "Select size"
-        )}
+        Select size
       </legend>
       <div data-testid="size-grid" className="clear-both grid grid-cols-3 gap-2 pt-3">
         {sizes.map((size) => (
@@ -32,6 +26,7 @@ export function SizeGrid({ sizes, needsSize }: { sizes: Size[]; needsSize: boole
               type="radio"
               name="size"
               value={size.sku}
+              defaultChecked={size.sku === defaultSku}
               disabled={!size.in_stock}
               className="absolute inset-0 size-full scroll-mb-20 cursor-[inherit] appearance-none opacity-0"
             />
