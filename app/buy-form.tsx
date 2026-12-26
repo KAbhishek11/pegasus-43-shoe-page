@@ -98,7 +98,7 @@ export function BuyForm({ sizes }: { sizes: Size[] }) {
       <button
         type="submit"
         disabled={!selected}
-        className={`fixed inset-x-0 bottom-0 z-10 mx-auto h-[62px] w-full max-w-[480px] focus-visible:outline-3 focus-visible:-outline-offset-6 focus-visible:outline-white ${CTA} ${barHidden ? "invisible" : ""}`}
+        className={`fixed inset-x-0 bottom-0 z-10 h-[62px] w-full focus-visible:outline-3 focus-visible:-outline-offset-6 focus-visible:outline-white ${CTA} ${barHidden ? "invisible" : ""}`}
       >
         {label}
       </button>

@@ -24,9 +24,10 @@ export default function Page() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-[480px] pb-[62px]">
-        {/* The box is always 375px tall, so nothing below moves while the photo loads. */}
-        <div className="relative h-[375px] w-full overflow-hidden bg-photo">
+      <main className="pb-[62px] md:grid md:grid-cols-2 md:items-start">
+        {/* CSS alone sets the box height, so nothing below moves while the photo loads:
+            375px on phones, then in proportion to the width. */}
+        <div className="relative h-[375px] w-full overflow-hidden bg-photo min-[480px]:aspect-[5/4] min-[480px]:h-auto min-[480px]:max-h-[480px] md:sticky md:top-0 md:max-h-none">
           <Image
             src={`/${hasPhoto ? PHOTO : STAND_IN}`}
             alt={
@@ -36,29 +37,31 @@ export default function Page() {
             }
             data-testid="main-photo"
             fill
-            sizes="(max-width: 480px) 100vw, 480px"
+            sizes="(min-width: 768px) 50vw, 100vw"
             preload
-            className="object-contain"
+            className="object-contain min-[480px]:object-cover"
           />
         </div>
 
-        <header className="p-4">
-          <h1 className="text-2xl/7 font-extrabold tracking-tight [font-stretch:115%]">
-            {shoe.product_name}
-          </h1>
-          <p className="mt-1 text-sm/5 text-neutral-600">{shoe.colorway}</p>
-          <p data-testid="price" className="mt-2 h-6 text-xl/6 font-semibold whitespace-nowrap">
-            {price}
+        <div>
+          <header className="p-4">
+            <h1 className="text-2xl/7 font-extrabold tracking-tight [font-stretch:115%]">
+              {shoe.product_name}
+            </h1>
+            <p className="mt-1 text-sm/5 text-neutral-600">{shoe.colorway}</p>
+            <p data-testid="price" className="mt-2 h-6 text-xl/6 font-semibold whitespace-nowrap">
+              {price}
+            </p>
+          </header>
+
+          <BuyForm sizes={sizes} />
+
+          <ProductDetails shoe={shoe} />
+          <Reviews />
+          <p className="px-4 py-6 text-center text-xs/5 text-neutral-600">
+            Design demo. Not an official Nike page.
           </p>
-        </header>
-
-        <BuyForm sizes={sizes} />
-
-        <ProductDetails shoe={shoe} />
-        <Reviews />
-        <p className="px-4 py-6 text-center text-xs/5 text-neutral-600">
-          Design demo. Not an official Nike page.
-        </p>
+        </div>
       </main>
     </>
   );
