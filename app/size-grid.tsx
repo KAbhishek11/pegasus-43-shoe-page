@@ -12,10 +12,11 @@ export function SizeGrid({ sizes }: { sizes: Size[] }) {
   return (
     <fieldset className="min-w-0 px-4 pt-4 pb-6">
       <legend className="float-left w-full text-base/6 font-semibold">Select size</legend>
-      <div className="clear-both grid grid-cols-3 gap-2 pt-3">
+      <div data-testid="size-grid" className="clear-both grid grid-cols-3 gap-2 pt-3">
         {sizes.map((size) => (
           <label
             key={size.sku}
+            data-testid={size.in_stock ? "size-button" : "size-button-sold-out"}
             className="relative flex h-14 cursor-pointer touch-manipulation flex-col items-center justify-center rounded-md border border-line bg-white text-center select-none has-checked:border-black has-checked:bg-volt has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-black has-disabled:cursor-not-allowed has-disabled:border-soldout-line has-disabled:bg-soldout has-disabled:text-soldout-text"
           >
             <input

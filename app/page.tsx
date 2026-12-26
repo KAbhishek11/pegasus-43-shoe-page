@@ -25,14 +25,17 @@ export default function Page() {
           <Image
             src={`/${PHOTO}`}
             alt={shoe.product_name}
+            data-testid="main-photo"
             fill
             sizes="(max-width: 480px) 100vw, 480px"
-            loading="eager"
-            fetchPriority="high"
+            preload
             className="object-contain"
           />
         ) : (
-          <p className="flex h-full items-center justify-center px-8 text-center text-sm text-neutral-600">
+          <p
+            data-testid="main-photo"
+            className="flex h-full items-center justify-center px-8 text-center text-sm text-neutral-600"
+          >
             Shoe photo goes here
           </p>
         )}
@@ -43,7 +46,9 @@ export default function Page() {
           {shoe.product_name}
         </h1>
         <p className="mt-1 text-sm/5 text-neutral-600">{shoe.colorway}</p>
-        <p className="mt-2 text-xl/6 font-semibold">{price}</p>
+        <p data-testid="price" className="mt-2 h-6 text-xl/6 font-semibold whitespace-nowrap">
+          {price}
+        </p>
       </header>
 
       <SizeGrid sizes={sizes} />
