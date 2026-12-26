@@ -2,6 +2,7 @@ type Size = {
   sku: string;
   size_label: string;
   in_stock: boolean;
+  stock_quantity: number;
   stock_status: string;
 };
 
@@ -32,7 +33,7 @@ export function SizeGrid({ sizes }: { sizes: Size[] }) {
               {size.size_label}
             </span>
             {size.stock_status === "low_stock" && (
-              <span className="text-[11px]/4 whitespace-nowrap">Only a few left</span>
+              <span className="text-[11px]/4 whitespace-nowrap">Only {size.stock_quantity} left</span>
             )}
             {!size.in_stock && <span className="text-[11px]/4 whitespace-nowrap">Sold out</span>}
           </label>
