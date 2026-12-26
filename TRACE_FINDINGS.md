@@ -2,7 +2,7 @@
 
 Recorded on 2026-12-26 with Chrome DevTools MCP, from first paint to fully loaded.
 
-**Result: the size grid moves 0 px, and nothing moves it.** Its top edge stays at 531 px in every trace, before and after the fixes.
+**Result: the size grid moves 0 px, and nothing moves it.** Its top edge stays at 531 px in every trace below, before and after the fixes. The site header added later moved its starting point to 591 px, and it still moves 0 px.
 
 ## Settings
 
@@ -53,9 +53,49 @@ Before the fixes, some size labels shifted inside their buttons when Archivo rep
 |---|---|---|
 | `size_grid_shift_px_max` | 0 | 0 px |
 | `size_button_min_px` | 44 | 56 px |
-| `performance_score_min` | 90 | Not measured yet; it needs a Lighthouse run on the live page |
+| `performance_score_min` | 90 | 100 on the live page (median of 5) |
+
+## Live Lighthouse score
+
+Run on 2026-12-26 against https://pegasus-43-shoe-page-pied.vercel.app/ with the prompt in PROMPT_NOTES.md: Lighthouse 13.9.1, mobile, Slow 4G, 4x CPU slowdown. The live page still had the 56 KB photo. The full report of the middle run is in [reports/lighthouse-live-2026-12-26.html](reports/lighthouse-live-2026-12-26.html).
+
+| Run | Score | Largest paint | Blocking time |
+|---|---|---|---|
+| 1 | 100 | 1.8 s | 20 ms |
+| 2 | 100 | 1.4 s | 10 ms |
+| 3 | 100 | 1.4 s | 0 ms |
+| 4 | 100 | 1.4 s | 10 ms |
+| 5 | 100 | 1.4 s | 20 ms |
+
+An earlier set of three runs gave 100, 69 and 100. The 69 came with 910 ms of blocking time that no other live run had, so judge the page by the median, not by one run.
+
+Lighthouse estimates the slow network, so its paint times are lower than the ones in the traces.
+
+## Photo size limit
+
+The page was traced on Slow 4G with photos of different sizes. Each size ran twice, except 120 and 200 KB, which ran once.
+
+| Photo sent to the phone | Largest paint |
+|---|---|
+| No photo | 1.48 to 1.57 s |
+| 22 KB | 1.75 to 1.76 s |
+| 26 KB | 1.84 to 1.88 s |
+| **30 KB** | **1.96 to 1.99 s** |
+| 34 KB | 2.08 to 2.10 s |
+| 40 KB | 2.25 s |
+| 56 KB (the photo before this change) | 2.56 to 2.60 s |
+| 80 KB | 2.97 to 3.03 s |
+| 120 KB | 3.28 s |
+| 200 KB | 3.74 s |
+| 867 KB (earlier test) | 7.5 s |
+
+**The limit is 30 KB**, the largest size tested that keeps the largest paint under 2 s. No photo size reaches 1.4 s, because the page takes about 1.5 s even without one.
+
+The limit counts the compressed file the phone downloads, not the original in `public/`. The stand-in photo is now sent as a 25 KB AVIF, with a largest paint of 1.86 s. Browsers without AVIF get a larger WebP, which the check does not measure.
+
+It is in `photo-budget.json`, because the Slow 4G profile fails any `speed-budget.json` that has more than its three keys.
 
 ## Still to check
 
-- The page has no real shoe photo yet. Trace again once it's added, and keep the file small: the heavy test photo pushed the largest paint to 7.5 s, compared with 1.4 s without a photo.
+- The photo is a stand-in. The deploy check will measure the real one when it is added.
 - The "before" page had no test IDs, so those traces measured the grid container directly.
