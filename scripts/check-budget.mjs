@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import lighthouse from "lighthouse";
+import { pageFunctions } from "lighthouse/core/lib/page-functions.js";
 import puppeteer from "puppeteer-core";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -16,6 +17,10 @@ const TEST_IDS = ["main-photo", "price", "size-grid", "size-button", "size-butto
 
 // The settings from the Web Platform Slow 4G Mobile Check Profile.
 const SCREEN = { width: 375, height: 812, deviceScaleFactor: 3 };
+// The profile slows the CPU 4 times. That was set up on a machine with a Lighthouse
+// speed of about 3900, so the phone it imitates has a speed of about 975. A build
+// machine is slower, so it is slowed less to end up at the same phone. Never above 4.
+const PHONE_SPEED = 975;
 const THROTTLING = {
   rttMs: 150,
   throughputKbps: 1638.4,
@@ -63,14 +68,29 @@ async function startSite() {
 }
 
 async function launchChrome() {
-  if (!process.env.VERCEL) return puppeteer.launch({ channel: "chrome", headless: true });
-  // Vercel's build machine has no Chrome, so use the packaged one.
+  if (process.platform !== "linux") return puppeteer.launch({ channel: "chrome", headless: true });
+  // Vercel's build machine has no Chrome, so use the packaged one. Its own default flags
+  // include --single-process, which is unreliable with Lighthouse, so they are left out.
+  process.env.VERCEL ??= "1"; // Makes the package unpack the system libraries it needs.
   const { default: chromium } = await import("@sparticuz/chromium");
   return puppeteer.launch({
-    args: chromium.args,
+    args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
     executablePath: await chromium.executablePath(),
     headless: "shell",
+    timeout: 60_000,
   });
+}
+
+// Returns the profile settings with the CPU slowdown adjusted to this machine.
+async function matchPhone(browser) {
+  const page = await browser.newPage();
+  const speeds = [];
+  for (let i = 0; i < 3; i++) speeds.push(await page.evaluate(pageFunctions.computeBenchmarkIndex));
+  await page.close();
+  const speed = speeds.sort((a, b) => a - b)[1];
+  const slowdown = Math.min(4, Math.max(1, speed / PHONE_SPEED));
+  console.log(`Machine speed ${Math.round(speed)}, so the CPU is slowed ${slowdown.toFixed(1)}x`);
+  return { ...THROTTLING, cpuSlowdownMultiplier: slowdown };
 }
 
 // Runs in the page before anything loads: adds up how far the grid's top edge travels.
@@ -89,7 +109,7 @@ function watchGrid() {
   requestAnimationFrame(look);
 }
 
-async function measurePage(browser, url) {
+async function measurePage(browser, url, throttling) {
   const page = await browser.newPage();
   await page.setViewport({ ...SCREEN, isMobile: true, hasTouch: true });
   const cdp = await page.createCDPSession();
@@ -101,7 +121,7 @@ async function measurePage(browser, url) {
     downloadThroughput: (THROTTLING.downloadThroughputKbps * 1024) / 8,
     uploadThroughput: (THROTTLING.uploadThroughputKbps * 1024) / 8,
   });
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: THROTTLING.cpuSlowdownMultiplier });
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttling.cpuSlowdownMultiplier });
   await page.evaluateOnNewDocument(watchGrid);
   await page.goto(url, { waitUntil: "networkidle0", timeout: 60_000 });
   await new Promise((r) => setTimeout(r, 1000));
@@ -139,7 +159,7 @@ async function measurePage(browser, url) {
   return result;
 }
 
-async function measureScore(browser, url) {
+async function measureScore(browser, url, throttling) {
   const scores = [];
   for (let i = 0; i < SCORE_RUNS; i++) {
     const { lhr } = await lighthouse(
@@ -151,7 +171,7 @@ async function measureScore(browser, url) {
           onlyCategories: ["performance"],
           formFactor: "mobile",
           throttlingMethod: "simulate",
-          throttling: THROTTLING,
+          throttling,
           screenEmulation: { ...SCREEN, mobile: true, disabled: false },
         },
       },
@@ -180,9 +200,10 @@ try {
 
   site = await startSite();
   browser = await launchChrome();
-  console.log("Speed budget check: 375 x 812 phone, Slow 4G, 4x CPU slowdown");
-  const page = await measurePage(browser, site.url);
-  const { scores, median } = await measureScore(browser, site.url);
+  console.log("Speed budget check: 375 x 812 phone on Slow 4G");
+  const throttling = await matchPhone(browser);
+  const page = await measurePage(browser, site.url, throttling);
+  const { scores, median } = await measureScore(browser, site.url, throttling);
 
   const round = (n) => Math.round(n * 100) / 100;
   const rows = [

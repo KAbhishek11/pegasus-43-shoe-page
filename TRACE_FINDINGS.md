@@ -57,7 +57,7 @@ Before the fixes, some size labels shifted inside their buttons when Archivo rep
 
 ## Live Lighthouse score
 
-Run on 2026-12-26 against https://pegasus-43-shoe-page-pied.vercel.app/ with the prompt in PROMPT_NOTES.md: Lighthouse 13.9.1, mobile, Slow 4G, 4x CPU slowdown. The live page still had the 56 KB photo.
+Run on 2026-12-26 against https://pegasus-43-shoe-page-pied.vercel.app/ with the prompt in PROMPT_NOTES.md: Lighthouse 13.9.1, mobile, Slow 4G, 4x CPU slowdown. The live page still had the 56 KB photo. The full report of the middle run is in [reports/lighthouse-live-2026-12-26.html](reports/lighthouse-live-2026-12-26.html).
 
 | Run | Score | Largest paint | Blocking time |
 |---|---|---|---|

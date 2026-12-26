@@ -15,7 +15,7 @@ Then open http://localhost:3000.
 
 ## Speed limits
 
-Every push builds on Vercel, which then runs `scripts/check-budget.mjs`. It loads the page as a phone on Slow 4G and stops the deploy if the size grid moves, a size button is too small, the photo is too heavy or the Lighthouse score is too low. To run it yourself, with Chrome installed:
+Every push builds on Vercel, which then runs `scripts/check-budget.mjs`. It loads the page as a phone on Slow 4G, slowing the CPU 4 times (less on a slower build machine, so the imitated phone stays the same), and stops the deploy if the size grid moves, a size button is too small, the photo is too heavy or the Lighthouse score is too low. To run it yourself, with Chrome installed:
 
 ```bash
 npm run build && npm run check:budget
