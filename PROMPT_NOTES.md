@@ -15,16 +15,18 @@ The request this page was built from, saved on 2026-12-26:
 >
 > Hand back a working Next.js page with Tailwind CSS that I can run locally and open at phone size. Also save this request in a file called PROMPT_NOTES.md.
 
-## Put the page live on Vercel and check its mobile score
+## Vercel launch and Lighthouse prompt
 
-> Put the Pegasus 43 page live on Vercel and run a mobile Lighthouse check on the live link.
+> Put the Pegasus 43 page live on my Vercel account, run a mobile Lighthouse check on the live vercel.app URL (not localhost), save the report in the repo, and give me the live URL back.
 >
 > 1. The GitHub repo KAbhishek11/pegasus-43-shoe-page is connected to Vercel, so merging to `main` deploys it. Confirm the latest commit on `main` has deployed, and that https://pegasus-43-shoe-page-pied.vercel.app/ opens without signing in and shows that version.
-> 2. Run Lighthouse on the live link, not on localhost. Performance only, mobile, 375 x 812 at 3x, simulated Slow 4G (150 ms, 1638.4 Kbps) and 4x CPU slowdown.
+> 2. Run Lighthouse on the live URL. Performance only, mobile, 375 x 812 at 3x, simulated Slow 4G (150 ms, 1638.4 Kbps) and 4x CPU slowdown.
 > 3. Run it five times and use the median. List every score, and explain any run that is far from the others.
 > 4. Put the median in the speed-budget table in TRACE_FINDINGS.md, with the date, the link, the largest paint and the blocking time.
-> 5. If the median is below 90, do not change the budget. Tell me what cost the most points and the smallest fix.
->
-> I expect a score of 95 or higher. The budget needs at least 90.
+> 5. Save the full HTML report of the middle run in `reports/`, named with the date, and link it from TRACE_FINDINGS.md.
+> 6. If the median is below 90, do not change the budget. Tell me what cost the most points and the smallest fix.
+> 7. Reply with the live URL, the median score and the report file.
 
-Result on 2026-12-26: median 100, from 100, 100, 100, 100 and 100.
+Expected performance score: 95 or higher (the budget needs at least 90).
+
+Result on 2026-12-26: median 100, from 99, 100, 100, 100 and 100. Live page: https://pegasus-43-shoe-page-pied.vercel.app/

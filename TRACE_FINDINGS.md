@@ -53,21 +53,21 @@ Before the fixes, some size labels shifted inside their buttons when Archivo rep
 |---|---|---|
 | `size_grid_shift_px_max` | 0 | 0 px |
 | `size_button_min_px` | 44 | 56 px |
-| `performance_score_min` | 90 | 100 on the live page (median of 5) |
+| `performance_score_min` | 90 | 100 on the live page (median of 5, 2026-12-26) |
 
 ## Live Lighthouse score
 
-Run on 2026-12-26 against https://pegasus-43-shoe-page-pied.vercel.app/ with the prompt in PROMPT_NOTES.md: Lighthouse 13.9.1, mobile, Slow 4G, 4x CPU slowdown. The live page still had the 56 KB photo. The full report of the middle run is in [reports/lighthouse-live-2026-12-26.html](reports/lighthouse-live-2026-12-26.html).
+Run on 2026-12-26 against https://pegasus-43-shoe-page-pied.vercel.app/ with the prompt in PROMPT_NOTES.md: Lighthouse 13.9.1, mobile, Slow 4G, 4x CPU slowdown. The live page had the 25 KB photo. The full report of the middle run is in [reports/lighthouse-live-2026-12-26.html](reports/lighthouse-live-2026-12-26.html).
 
 | Run | Score | Largest paint | Blocking time |
 |---|---|---|---|
-| 1 | 100 | 1.8 s | 20 ms |
-| 2 | 100 | 1.4 s | 10 ms |
-| 3 | 100 | 1.4 s | 0 ms |
-| 4 | 100 | 1.4 s | 10 ms |
-| 5 | 100 | 1.4 s | 20 ms |
+| 1 | 99 | 1.9 s | 20 ms |
+| 2 | 100 | 1.3 s | 0 ms |
+| 3 | 100 | 1.3 s | 0 ms |
+| 4 | 100 | 1.3 s | 0 ms |
+| 5 | 100 | 1.6 s | 10 ms |
 
-An earlier set of three runs gave 100, 69 and 100. The 69 came with 910 ms of blocking time that no other live run had, so judge the page by the median, not by one run.
+Before the photo was made smaller (56 KB), five runs all scored 100. An earlier set of three runs gave 100, 69 and 100. The 69 came with 910 ms of blocking time that no other live run had, so judge the page by the median, not by one run.
 
 Lighthouse estimates the slow network, so its paint times are lower than the ones in the traces.
 
