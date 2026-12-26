@@ -26,13 +26,15 @@ export function SizeGrid({ sizes }: { sizes: Size[] }) {
               disabled={!size.in_stock}
               className="absolute inset-0 size-full cursor-[inherit] appearance-none opacity-0"
             />
-            <span className="text-sm/5 font-semibold whitespace-nowrap tabular-nums max-[359px]:text-xs/5">
+            <span
+              className={`text-sm/5 font-semibold whitespace-nowrap tabular-nums max-[359px]:text-xs/5 ${size.in_stock ? "" : "line-through"}`}
+            >
               {size.size_label}
             </span>
             {size.stock_status === "low_stock" && (
               <span className="text-[11px]/4 whitespace-nowrap">Only a few left</span>
             )}
-            {!size.in_stock && <span className="sr-only">Sold out</span>}
+            {!size.in_stock && <span className="text-[11px]/4 whitespace-nowrap">Sold out</span>}
           </label>
         ))}
       </div>
