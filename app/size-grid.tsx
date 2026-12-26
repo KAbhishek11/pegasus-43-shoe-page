@@ -1,0 +1,40 @@
+type Size = {
+  sku: string;
+  size_label: string;
+  in_stock: boolean;
+  stock_status: string;
+};
+
+// Native radio buttons: one size at a time, keyboard support, and `disabled`
+// makes sold-out sizes untappable. Every state has the same size and border
+// width, so the grid never shifts.
+export function SizeGrid({ sizes }: { sizes: Size[] }) {
+  return (
+    <fieldset className="min-w-0 px-4 pt-4 pb-6">
+      <legend className="float-left w-full text-base/6 font-semibold">Select size</legend>
+      <div className="clear-both grid grid-cols-3 gap-2 pt-3">
+        {sizes.map((size) => (
+          <label
+            key={size.sku}
+            className="relative flex h-14 cursor-pointer touch-manipulation flex-col items-center justify-center rounded-md border border-line bg-white text-center select-none has-checked:border-black has-checked:bg-volt has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-black has-disabled:cursor-not-allowed has-disabled:border-soldout-line has-disabled:bg-soldout has-disabled:text-soldout-text"
+          >
+            <input
+              type="radio"
+              name="size"
+              value={size.sku}
+              disabled={!size.in_stock}
+              className="absolute inset-0 size-full cursor-[inherit] appearance-none opacity-0"
+            />
+            <span className="text-sm/5 font-semibold whitespace-nowrap tabular-nums max-[359px]:text-xs/5">
+              {size.size_label}
+            </span>
+            {size.stock_status === "low_stock" && (
+              <span className="text-[11px]/4 whitespace-nowrap">Only a few left</span>
+            )}
+            {!size.in_stock && <span className="sr-only">Sold out</span>}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
