@@ -15,7 +15,7 @@ const ICONS = [
 // TODO: the icons have nowhere to go yet, so tapping them does nothing.
 export function SiteHeader() {
   return (
-    <header className="flex h-[60px] items-center justify-between bg-white pr-2 pl-4 text-[#111]">
+    <header className="mx-auto flex h-[60px] max-w-[375px] items-center justify-between bg-white pr-2 pl-4 text-[#111]">
       <svg
         viewBox="3 8.7 18 6.3"
         role="img"
