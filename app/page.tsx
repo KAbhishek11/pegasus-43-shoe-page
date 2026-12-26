@@ -38,6 +38,7 @@ export default function Page() {
             fill
             sizes="(max-width: 375px) 100vw, 375px"
             preload
+            quality={70}
             className="object-contain"
           />
         </div>
