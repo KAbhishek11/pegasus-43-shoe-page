@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Image from "next/image";
 import stockList from "../Pegasus Size and Stock Snapshot, 8 December 2026.json";
-import { SizeGrid } from "./size-grid";
+import { BuyForm } from "./buy-form";
 
 // Save the real shoe photo at public/pegasus-43.jpg and it replaces the
 // stand-in, which is credited in PHOTO_CREDITS.md.
@@ -20,7 +20,7 @@ export default function Page() {
   const hasPhoto = existsSync(join(process.cwd(), "public", PHOTO));
 
   return (
-    <main className="mx-auto max-w-[480px]">
+    <main className="mx-auto max-w-[480px] pb-[62px]">
       {/* The box is always 375px tall, so nothing below moves while the photo loads. */}
       <div className="relative h-[375px] w-full overflow-hidden bg-photo">
         <Image
@@ -48,7 +48,7 @@ export default function Page() {
         </p>
       </header>
 
-      <SizeGrid sizes={sizes} />
+      <BuyForm sizes={sizes} />
 
       <section className="px-4 py-6">
         <h2 className="text-xl/7 font-bold">Tech details</h2>
