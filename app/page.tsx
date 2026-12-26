@@ -5,7 +5,7 @@ import stockList from "../Pegasus Size and Stock Snapshot, 8 December 2026.json"
 import { SizeGrid } from "./size-grid";
 
 // Save the real shoe photo at public/pegasus-43.jpg and it replaces the
-// stand-in and its credit line.
+// stand-in, which is credited in PHOTO_CREDITS.md.
 const PHOTO = "pegasus-43.jpg";
 const STAND_IN = "pegasus-32-stand-in.jpg";
 
@@ -23,36 +23,19 @@ export default function Page() {
     <main className="mx-auto max-w-[480px]">
       {/* The box is always 375px tall, so nothing below moves while the photo loads. */}
       <div className="relative h-[375px] w-full overflow-hidden bg-photo">
-        <div className={`absolute inset-x-0 top-0 ${hasPhoto ? "bottom-0" : "bottom-8"}`}>
-          <Image
-            src={`/${hasPhoto ? PHOTO : STAND_IN}`}
-            alt={
-              hasPhoto
-                ? shoe.product_name
-                : "Stand-in photo: an orange Nike Air Zoom Pegasus 32 seen from the side"
-            }
-            data-testid="main-photo"
-            fill
-            sizes="(max-width: 480px) 100vw, 480px"
-            preload
-            className="object-contain"
-          />
-        </div>
-        {!hasPhoto && (
-          <p className="absolute inset-x-0 bottom-0 flex h-8 items-center px-4 text-[10px]/4 text-neutral-700">
-            <span>
-              Stand-in: Pegasus 32.{" "}
-              <a className="underline" href="https://www.flickr.com/photos/37818606@N00/19764134960">
-                Photo
-              </a>{" "}
-              by Franklin Heijnen,{" "}
-              <a className="underline" href="https://creativecommons.org/licenses/by-sa/2.0/">
-                CC BY-SA 2.0
-              </a>
-              , cropped
-            </span>
-          </p>
-        )}
+        <Image
+          src={`/${hasPhoto ? PHOTO : STAND_IN}`}
+          alt={
+            hasPhoto
+              ? shoe.product_name
+              : "Stand-in photo: an orange Nike Air Zoom Pegasus 32 seen from the side"
+          }
+          data-testid="main-photo"
+          fill
+          sizes="(max-width: 480px) 100vw, 480px"
+          preload
+          className="object-contain"
+        />
       </div>
 
       <header className="p-4">
