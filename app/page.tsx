@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Image from "next/image";
-import stockList from "../Pegasus 43 size and stock list.json";
+import stockList from "../Pegasus Size and Stock Snapshot, 8 December 2026.json";
 import { SizeGrid } from "./size-grid";
 
 // Save the shoe photo at public/pegasus-43.jpg and it replaces the placeholder.
